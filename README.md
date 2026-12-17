@@ -1,44 +1,44 @@
-# Python 客户端线（B29 · I51 起）
+# dsh-sdk-python · DSH 平台 Python SDK 与 CLI
 
 内网演示期的 Python 侧交付物：**`dsh_sdk`（SDK）+ `dsh_cli`（命令行）**。
-两条线共用同一个构建入口（本目录的 `pyproject.toml`），**不各自再建一套**——后面 I55–I59 都长在这棵树上。
+两条线共用同一个构建入口（仓根 `pyproject.toml`），不各自再建一套。
+
+- 来源：从 `dsh-platform@795c0dd` 的 `clients/python/` 经 `git subtree split` 迁出，历史保留。
 
 ## 目录
 
 ```
-clients/python/
+dsh-sdk-python/
 ├── pyproject.toml          # 唯一构建/测试入口（setuptools + pytest 配置）
 ├── README.md               # 本文件
 ├── dsh-sdk/
-│   ├── dsh_sdk/            # 包本体
-│   └── tests/              # pytest 用例
+│   ├── dsh_sdk/             # 包本体
+│   └── tests/               # pytest 用例
 └── dsh-cli/
-    ├── dsh_cli/            # 包本体（入口 dsh_cli.__main__:main）
+    ├── dsh_cli/             # 包本体（入口 dsh_cli.__main__:main）
     └── tests/
 ```
 
-## 怎么跑
+## 安装与怎么跑
 
 只依赖标准库 + `pytest`（不引 `requests`/`httpx`，内网离线环境好装）。
 
 ```bash
 # 1) 只跑测试（不用安装，pyproject 里已配好 pythonpath）
-cd clients/python
 python -m pytest -q
 
 # 2) 装成可执行（可选，装了才有 `dsh` 命令）
-cd clients/python
 python -m pip install -e .
 dsh --help
 ```
 
-Python 3.10+（本机验证用 3.13）。Windows / Linux 同一套代码。
+Python 3.10+（pyproject `requires-python >=3.10`；CI 在 3.12 / 3.13 上跑）。Windows / Linux 同一套代码。
 
 ## 命令怎么用
 
 ```bash
 # 登录：门户 accessToken 换平台令牌，落盘到 ~/.dsh/credentials.json
-dsh login --base-url http://192.168.66.10:30180/api/dsh --portal-token <门户 accessToken>
+dsh login --base-url http://<平台地址>/api/dsh --portal-token <门户 accessToken>
 dsh whoami                 # 组织 / 角色 / 权限 / 令牌过期时间（读本地）
 dsh whoami --refresh       # 顺手续一次（= 再换一次，契约没有 refresh token）
 dsh logout                 # 清凭据 + cookie
